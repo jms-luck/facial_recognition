@@ -1,0 +1,15 @@
+# Step 41 — FAISS vector-search service container.
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY faiss/service/requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY faiss/service/ .
+
+ENV IBVAP_FAISS_INDEX_DIR=/app/index
+VOLUME ["/app/index"]
+
+EXPOSE 8001
+CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]

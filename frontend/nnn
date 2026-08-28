@@ -1,0 +1,5 @@
+3. Model Poisoning Detection
+
+Monitor FAISS index for unauthorized embedding insertions
+Cryptographic signing of each registered face embedding
+Alert if embeddings drift or new entries appear without API-traced registration

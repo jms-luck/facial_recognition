@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# Runtime data (regenerated at runtime, not source)
+storage/*
+!storage/evidence/
+!storage/personnel/
+!storage/recordings/
+storage/evidence/*
+storage/personnel/*
+storage/recordings/*
+!storage/evidence/.gitkeep
+!storage/personnel/.gitkeep
+!storage/recordings/.gitkeep
+faiss/index/*.faiss
+faiss/index/id_map.json
+
+# Local command output
+=1.9
+/frontend/nul.css
+
+# Env / secrets
+.env
+*.local
+
+# OS
+.DS_Store
+Thumbs.db

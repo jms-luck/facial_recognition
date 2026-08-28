@@ -1,0 +1,41 @@
+# Web / API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy==2.0.36
+psycopg2-binary>=2.9
+pydantic==2.10.4
+python-multipart==0.0.20
+websockets==14.1
+psutil==6.1.1
+python-dotenv==1.0.1
+requests>=2.32
+
+# Security (no additional packages needed — uses stdlib hashlib, hmac, secrets)
+
+# Vision / numeric
+opencv-python>=4.10
+numpy>=2.0,<3.0
+scipy>=1.13
+
+# Detection (Step 11) - ONNX Runtime is the CPU-first inference engine.
+# Use plain `onnxruntime` here; this project's dev env uses onnxruntime-gpu
+# (already provides CPUExecutionProvider) so both aren't installed together.
+onnxruntime>=1.18
+
+# Face detection/recognition (Steps 18-19)
+insightface>=1.0
+torch>=2.2
+torchvision>=0.17
+transformers>=4.50
+huggingface_hub>=0.30
+safetensors>=0.4
+omegaconf>=2.0,<2.1
+fvcore>=0.1.5
+
+# Vector search (Qdrant Cloud)
+qdrant-client>=1.9
+
+# ANPR (Step 23)
+onnx>=1.16
+paddlepaddle>=3.0
+paddleocr>=3.0

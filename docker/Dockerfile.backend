@@ -1,0 +1,53 @@
+# Step 41 — IBVAP backend container: FastAPI + the full CV/AI pipeline.
+#
+# NOTE the WORKDIR and how backend/ is copied in *as a subdirectory* of
+# /app, not flattened into it, and the CMD imports `backend.main:app`
+# rather than running from inside backend/. This is required, not
+# stylistic: backend/queue/ shadows Python's stdlib `queue` module (used
+# internally by concurrent.futures, requests, etc.) if backend/ itself is
+# ever the top of sys.path. Keeping /app as the root and backend as a
+# proper subpackage keeps bare `import queue` resolving to the stdlib.
+FROM python:3.11-slim
+
+# libgl1/libglib2.0-0: required by opencv-python even in headless/server
+# use (it dynamically links against libGL at import time regardless).
+# ffmpeg: video decode/encode for RTSP ingestion and evidence clips.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# PyPI connectivity in this build environment has been flaky on long
+# downloads (DNS resolution drops mid-install); retries+timeout make pip
+# recover from a transient blip instead of failing the whole layer.
+ENV PIP_DEFAULT_TIMEOUT=120
+RUN pip config set global.retries 8
+
+COPY backend/requirements.txt backend/requirements.txt
+
+# Split into separate layers (matching requirements.txt's own section
+# comments) so a network failure only costs a retry of THAT layer, not a
+# restart of the entire install — Docker caches every layer that succeeded.
+# torch/torchvision specifically come from PyTorch's CPU-only wheel index:
+# default PyPI resolution pulls the CUDA build, dragging in several GB of
+# unneeded nvidia-*/triton packages in a container that only ever runs
+# CPUExecutionProvider (Step 46's CPU-first design).
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir fastapi==0.115.6 "uvicorn[standard]==0.34.0" sqlalchemy==2.0.36 \
+    pydantic==2.10.4 python-multipart==0.0.20 websockets==14.1 psutil==6.1.1 python-dotenv==1.0.1 "requests>=2.32"
+RUN pip install --no-cache-dir "opencv-python>=4.10" "numpy>=2.0,<3.0" "scipy>=1.13" "onnxruntime>=1.18"
+RUN pip install --no-cache-dir "insightface>=1.0" "transformers>=4.50" "huggingface_hub>=0.30" \
+    "safetensors>=0.4" "omegaconf>=2.0,<2.1" "fvcore>=0.1.5"
+RUN pip install --no-cache-dir "onnx>=1.16" "paddlepaddle>=3.0" "paddleocr>=3.0"
+
+COPY backend/ backend/
+COPY ai/ ai/
+
+ENV IBVAP_FAISS_URL=http://faiss:8001
+ENV IBVAP_ORT_PROVIDER=CPUExecutionProvider
+
+VOLUME ["/app/storage"]
+
+EXPOSE 8000
+CMD ["sh", "-c", "python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers ${IBVAP_WORKERS:-1}"]

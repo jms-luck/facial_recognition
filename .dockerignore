@@ -1,0 +1,38 @@
+# Git
+.git
+.gitignore
+
+# Python caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+
+# Node
+frontend/node_modules
+
+# Runtime data (not needed in image build)
+storage/*.db
+storage/evidence/*
+storage/personnel/*
+storage/recordings/*
+
+# FAISS index (mounted as volume at runtime)
+faiss/index/*.faiss
+faiss/index/id_map.json
+
+# Test assets (not needed in production image)
+ai/test_assets
+
+# Env / secrets
+.env
+*.local
+
+# IDE / OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Docs
+README.md
+readme.md

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBVAP — Intelligent Border Video Analytics Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --accent: #00c853;
+            --danger: #e53935;
+            --warning: #ff9800;
+            --bg: #0f1923;
+            --bg-card: #1a2a3a;
+            --bg-code: #0d1520;
+            --text: #e8eaed;
+            --text-muted: #9aa0a6;
+            --border: #2d3e50;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b2838 50%, #0a1628 100%);
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(26, 115, 232, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(0, 200, 83, 0.05) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+        .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 12px; }
+        .hero h1 span { color: var(--primary); }
+        .hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 30px; }
+
+        .badge-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .badge.green { border-color: var(--accent); color: var(--accent); }
+        .badge.blue { border-color: var(--primary); color: var(--primary); }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* Sections */
+        section { padding: 60px 0; }
+        section:nth-child(even) { background: rgba(26, 42, 58, 0.3); }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .section-subtitle {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.05rem;
+        }
+
+        /* Cards Grid */
+        .grid { display: grid; gap: 20px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .card:hover { transform: translateY(-3px); border-color: var(--primary); }
+        .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .card p { color: var(--text-muted); font-size: 0.9rem; }
+        .card .icon { font-size: 2rem; margin-bottom: 12px; }
+
+        /* Architecture */
+        .arch-flow {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        /* Tech Stack Table */
+        .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .tech-table th, .tech-table td { padding: 14px 20px; text-align: left; }
+        .tech-table th { background: rgba(26, 115, 232, 0.1); color: var(--primary); font-weight: 600; }
+        .tech-table tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+        .tech-table td:first-child { font-weight: 500; }
+        .tech-table td:last-child { color: var(--text-muted); }
+
+        /* Steps */
+        .steps { display: flex; flex-direction: column; gap: 16px; }
+        .step {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .step-num {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .step-content h4 { margin-bottom: 4px; }
+        .step-content p { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Code Block */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin: 16px 0;
+            color: #a8d8a8;
+        }
+        .code-block .comment { color: #6a737d; }
+        .code-block .cmd { color: #79c0ff; }
+
+        /* API Section */
+        .api-group { margin-bottom: 30px; }
+        .api-group h3 { color: var(--primary); margin-bottom: 12px; font-size: 1.1rem; }
+        .api-endpoint {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        .api-method {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            min-width: 55px;
+            text-align: center;
+        }
+        .api-method.get { background: rgba(0, 200, 83, 0.15); color: var(--accent); }
+        .api-method.post { background: rgba(26, 115, 232, 0.15); color: var(--primary); }
+        .api-method.put { background: rgba(255, 152, 0, 0.15); color: var(--warning); }
+        .api-method.delete { background: rgba(229, 57, 53, 0.15); color: var(--danger); }
+        .api-method.ws { background: rgba(156, 39, 176, 0.15); color: #ce93d8; }
+        .api-path { font-family: monospace; color: var(--text); }
+        .api-desc { color: var(--text-muted); margin-left: auto; }
+
+        /* Performance */
+        .perf-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .perf-label { width: 200px; font-size: 0.9rem; }
+        .perf-track { flex: 1; height: 24px; background: var(--bg-code); border-radius: 12px; overflow: hidden; }
+        .perf-fill { height: 100%; border-radius: 12px; display: flex; align-items: center; padding-left: 10px; font-size: 0.75rem; font-weight: 600; }
+        .perf-fill.fast { background: linear-gradient(90deg, #00c853, #69f0ae); color: #0f1923; }
+        .perf-fill.medium { background: linear-gradient(90deg, #ff9800, #ffcc02); color: #0f1923; }
+
+        /* Footer */
+        footer {
+            background: var(--bg-code);
+            border-top: 1px solid var(--border);
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        footer a { color: var(--primary); text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .hero p { font-size: 1rem; }
+            .grid-3 { grid-template-columns: 1fr; }
+            .api-desc { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+    <div class="hero-content">
+        <h1><span>IBVAP</span> — Intelligent Border Video Analytics Platform</h1>
+        <p>CPU-efficient, event-driven AI surveillance with real-time object detection, face recognition, license plate reading, and multi-object tracking.</p>
+        <div class="badge-row">
+            <span class="badge green">Real-time Detection</span>
+            <span class="badge blue">Face Recognition</span>
+            <span class="badge green">ANPR / OCR</span>
+            <span class="badge blue">Multi-Object Tracking</span>
+            <span class="badge green">Event Pipeline</span>
+        </div>
+    </div>
+</header>
+
+<!-- Features -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Core Features</h2>
+        <p class="section-subtitle">End-to-end intelligent surveillance from camera feed to verified security alerts</p>
+        <div class="grid grid-3">
+            <div class="card">
+                <div class="icon">&#128373;</div>
+                <h3>YOLO11n Object Detection</h3>
+                <p>Real-time person and vehicle detection using YOLO11n ONNX model at 640x640 with NMS post-processing. ~42ms inference on CPU.</p>
+            </div>
+            <div class="card">
+                <div class="icon">&#128100;</div>
+                <h3>Face Recognition</h3>
+                <p>SCRFD face detection + AdaFace IR18 embedding with multi-view registration (front/left/right). Qdrant Cloud vector search.</p>
+            </div>
+            <div class="card">
+                <div class="icon">&#128663;</div>
+                <h3>License Plate Reading</h3>
+                <p>YOLOv11 plate detector + PaddleOCR for automatic number plate recognition on tracked vehicles.</p>
+            </div>
+            <div class="card">
+                <div class="icon">&#127919;</div>
+                <h3>ByteTrack Tracking</h3>
+                <p>Stable P-001/V-001 IDs across frames using two-stage IoU association with Kalman prediction. Handles occlusion gracefully.</p>
+            </div>
+            <div class="card">
+                <div class="icon">&#9888;</div>
+                <h3>Smart Event Pipeline</h3>
+                <p>Virtual fence, loitering, night motion, wrong direction analytics feed into a verification agent with risk scoring and debouncing.</p>
+            </div>
+            <div class="card">
+                <div class="icon">&#9889;</div>
+                <h3>Adaptive CPU Scheduling</h3>
+                <p>Idle cameras get 1 FPS, active scenes get up to 8 FPS. Keeps CPU usage minimal while maintaining responsiveness.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Architecture -->
+<section>
+    <div class="container">
+        <h2 class="section-title">System Architecture</h2>
+        <p class="section-subtitle">Pipeline from camera to alert</p>
+        <div class="arch-flow">
+RTSP Camera ──> Frame Queue ──> YOLO11n ──> ByteTrack ──> Track Registry<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+──────────────────+──────────────────+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+&nbsp;&nbsp;&nbsp;&nbsp;SCRFD+AdaFace&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Plate+OCR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Analytics<br>
+&nbsp;&nbsp;&nbsp;(Face Recognition)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(ANPR)&nbsp;&nbsp;&nbsp;&nbsp;(Fence/Loiter/Dir)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+──────────────────+──────────────────+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Event Engine ──> Verification ──> Risk Score ──> Alert
+        </div>
+    </div>
+</section>
+
+<!-- Tech Stack -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Technology Stack</h2>
+        <p class="section-subtitle">Production-ready components</p>
+        <table class="tech-table">
+            <thead>
+                <tr><th>Layer</th><th>Technology</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Object Detection</td><td>YOLO11n</td><td>ONNX Runtime, CPU, 640x640 input</td></tr>
+                <tr><td>Multi-Object Tracking</td><td>ByteTrack</td><td>Kalman filter + Hungarian matching</td></tr>
+                <tr><td>Face Detection</td><td>SCRFD 10G</td><td>ONNX, 5-point landmarks</td></tr>
+                <tr><td>Face Encoding</td><td>AdaFace IR18</td><td>WebFace4M, 512-dim embeddings</td></tr>
+                <tr><td>Vector Search</td><td>Qdrant Cloud</td><td>Cosine similarity, multi-view</td></tr>
+                <tr><td>Plate Detection</td><td>YOLOv11 (nano)</td><td>Single-class plate detector</td></tr>
+                <tr><td>Plate OCR</td><td>PaddleOCR</td><td>English, MKLDNN disabled</td></tr>
+                <tr><td>Database</td><td>PostgreSQL</td><td>Neon Cloud, 9 tables</td></tr>
+                <tr><td>Backend</td><td>FastAPI</td><td>Async + threaded workers</td></tr>
+                <tr><td>Frontend</td><td>React + Vite</td><td>Live dashboard, WebSocket</td></tr>
+                <tr><td>Test UI</td><td>Streamlit</td><td>Quick testing + visualization</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- How to Run -->
+<section>
+    <div class="container">
+        <h2 class="section-title">How to Run</h2>
+        <p class="section-subtitle">Three terminals, one command each</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>Backend API (Terminal 1)</h4>
+                    <div class="code-block">
+<span class="comment"># Activate environment and start server</span><br>
+<span class="cmd">cd</span> c:\Users\meena\Desktop\makethon\IBVAP<br>
+<span class="cmd">conda activate</span> adaface<br>
+<span class="cmd">python -m uvicorn</span> backend.main:app --host 0.0.0.0 --port 8000 --reload
+                    </div>
+                    <p>Starts at http://localhost:8000 | Swagger docs at /docs</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>Streamlit Test UI (Terminal 2)</h4>
+                    <div class="code-block">
+<span class="cmd">cd</span> c:\Users\meena\Desktop\makethon\IBVAP<br>
+<span class="cmd">conda activate</span> adaface<br>
+<span class="cmd">streamlit run</span> test_ui.py
+                    </div>
+                    <p>Starts at http://localhost:8501 | Live detection + all controls</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>React Frontend (Terminal 3)</h4>
+                    <div class="code-block">
+<span class="cmd">cd</span> c:\Users\meena\Desktop\makethon\IBVAP\frontend<br>
+<span class="cmd">npm run dev</span>
+                    </div>
+                    <p>Starts at http://localhost:5173 | Full dashboard with WebSocket</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- API -->
+<section>
+    <div class="container">
+        <h2 class="section-title">API Endpoints</h2>
+        <p class="section-subtitle">RESTful API + WebSocket for real-time updates</p>
+
+        <div class="api-group">
+            <h3>Cameras</h3>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/cameras</span><span class="api-desc">List all cameras with live status</span></div>
+            <div class="api-endpoint"><span class="api-method post">POST</span><span class="api-path">/api/cameras</span><span class="api-desc">Add a new camera</span></div>
+            <div class="api-endpoint"><span class="api-method put">PUT</span><span class="api-path">/api/cameras/{id}</span><span class="api-desc">Update camera settings</span></div>
+            <div class="api-endpoint"><span class="api-method delete">DELETE</span><span class="api-path">/api/cameras/{id}</span><span class="api-desc">Remove a camera</span></div>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/cameras/{id}/annotated</span><span class="api-desc">Live frame with bounding boxes</span></div>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/cameras/{id}/tracks</span><span class="api-desc">Active tracking data</span></div>
+        </div>
+
+        <div class="api-group">
+            <h3>Personnel</h3>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/personnel</span><span class="api-desc">List registered personnel</span></div>
+            <div class="api-endpoint"><span class="api-method post">POST</span><span class="api-path">/api/personnel/register</span><span class="api-desc">Register person (multi-view)</span></div>
+            <div class="api-endpoint"><span class="api-method post">POST</span><span class="api-path">/api/personnel/{id}/faces</span><span class="api-desc">Add face views</span></div>
+            <div class="api-endpoint"><span class="api-method delete">DELETE</span><span class="api-path">/api/personnel/{id}</span><span class="api-desc">Remove person</span></div>
+        </div>
+
+        <div class="api-group">
+            <h3>Events & Alerts</h3>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/events</span><span class="api-desc">List security events</span></div>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/alerts</span><span class="api-desc">Active HIGH/CRITICAL alerts</span></div>
+            <div class="api-endpoint"><span class="api-method post">POST</span><span class="api-path">/api/events/{id}/action</span><span class="api-desc">Acknowledge / resolve</span></div>
+        </div>
+
+        <div class="api-group">
+            <h3>System</h3>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/system/status</span><span class="api-desc">CPU, RAM, latency metrics</span></div>
+            <div class="api-endpoint"><span class="api-method get">GET</span><span class="api-path">/api/system/cameras</span><span class="api-desc">Per-camera live stats</span></div>
+            <div class="api-endpoint"><span class="api-method ws">WS</span><span class="api-path">/ws</span><span class="api-desc">Real-time broadcast channel</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- Performance -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Performance</h2>
+        <p class="section-subtitle">Optimized for CPU-only deployment</p>
+        <div style="max-width: 700px; margin: 0 auto;">
+            <div class="perf-bar">
+                <span class="perf-label">YOLO11n Inference</span>
+                <div class="perf-track"><div class="perf-fill fast" style="width: 21%;">~42ms</div></div>
+            </div>
+            <div class="perf-bar">
+                <span class="perf-label">Full Pipeline (YOLO+Face+ANPR)</span>
+                <div class="perf-track"><div class="perf-fill medium" style="width: 35%;">~65-100ms</div></div>
+            </div>
+            <div class="perf-bar">
+                <span class="perf-label">Face Recognition</span>
+                <div class="perf-track"><div class="perf-fill fast" style="width: 15%;">~30ms</div></div>
+            </div>
+            <div class="perf-bar">
+                <span class="perf-label">Plate OCR</span>
+                <div class="perf-track"><div class="perf-fill fast" style="width: 12%;">~25ms</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Event Pipeline -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Event & Alert Pipeline</h2>
+        <p class="section-subtitle">From raw detection to verified security alert</p>
+        <div class="grid grid-4">
+            <div class="card">
+                <h3 style="color: var(--accent);">LOW (0-30)</h3>
+                <p>Known person, general area, daytime. No alert generated.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--warning);">MEDIUM (31-60)</h3>
+                <p>Unknown person OR restricted zone. Event logged, notification sent.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--danger);">HIGH (61-80)</h3>
+                <p>Unknown + restricted + night. Alert created, operator notified.</p>
+            </div>
+            <div class="card">
+                <h3 style="color: #ff1744;">CRITICAL (81-100)</h3>
+                <p>Watchlist vehicle or compound threat signals. Immediate escalation.</p>
+            </div>
+        </div>
+        <div style="margin-top: 30px;">
+            <table class="tech-table">
+                <thead><tr><th>Signal</th><th>Weight</th><th>Trigger</th></tr></thead>
+                <tbody>
+                    <tr><td>Unknown Person</td><td>+30</td><td>Face not matched in registered database</td></tr>
+                    <tr><td>Restricted Zone</td><td>+30</td><td>Virtual fence crossed</td></tr>
+                    <tr><td>Night Movement</td><td>+20</td><td>Activity between 22:00 - 06:00</td></tr>
+                    <tr><td>Loitering</td><td>+10</td><td>Person stationary for 30+ seconds</td></tr>
+                    <tr><td>Repeated Entry</td><td>+10</td><td>Same identity seen 2+ times in 10 minutes</td></tr>
+                    <tr><td>Watchlist Vehicle</td><td>+70</td><td>License plate matches watchlist</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Project Structure -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Project Structure</h2>
+        <div class="code-block" style="max-width: 600px; margin: 0 auto;">
+IBVAP/<br>
+├── backend/<br>
+│&nbsp;&nbsp;&nbsp;├── main.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># FastAPI app</span><br>
+│&nbsp;&nbsp;&nbsp;├── api/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># REST endpoints</span><br>
+│&nbsp;&nbsp;&nbsp;├── camera/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># RTSP workers</span><br>
+│&nbsp;&nbsp;&nbsp;├── detection/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># YOLO11n</span><br>
+│&nbsp;&nbsp;&nbsp;├── tracking/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># ByteTrack</span><br>
+│&nbsp;&nbsp;&nbsp;├── face/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># SCRFD + AdaFace</span><br>
+│&nbsp;&nbsp;&nbsp;├── anpr/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Plate + OCR</span><br>
+│&nbsp;&nbsp;&nbsp;├── analytics/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Fence/Loiter/Dir</span><br>
+│&nbsp;&nbsp;&nbsp;├── events/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Event engine</span><br>
+│&nbsp;&nbsp;&nbsp;├── verification/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Risk scoring</span><br>
+│&nbsp;&nbsp;&nbsp;├── queue/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Frame queue</span><br>
+│&nbsp;&nbsp;&nbsp;└── database/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Models + DB</span><br>
+├── frontend/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># React (Vite)</span><br>
+├── ai/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># ONNX models</span><br>
+├── test_ui.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Streamlit UI</span><br>
+├── .env&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Config</span><br>
+└── docker-compose.yml&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Docker deploy</span>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p><strong>IBVAP</strong> — Intelligent Border Video Analytics Platform</p>
+    <p style="margin-top: 8px;">Built with FastAPI, YOLO11n, ByteTrack, AdaFace, PaddleOCR, React</p>
+    <p style="margin-top: 8px;">API Docs: <a href="http://localhost:8000/docs">http://localhost:8000/docs</a></p>
+</footer>
+
+</body>
+</html>
