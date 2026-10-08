@@ -1,4 +1,4 @@
-# IBVAP — Intelligent Border Video Analytics Platform
+# Intelligent Border Video Analytics Platform
 
 CPU-efficient, event-driven AI surveillance system with real-time object detection, face recognition, license plate reading, and multi-object tracking.
 
